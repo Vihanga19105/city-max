@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+        <title>Movies</title>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" integrity="sha512-jnSuA4Ss2PkkikSOLtYs8BlYIeeIK1h99ty4YfvRPAlzr377vr3CXDb7sb7eEEBYjDtcYj+AjBH3FLv5uSJuXg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+        <style>
+            body {
+            background: linear-gradient(rgba(0, 0, 0, 0.9),rgba(0, 0, 0, 0.9),rgba(0, 0, 0),rgba(0, 0, 0)), url(asset/images/marvel-movie-bg.jpg) no-repeat center fixed;
+            background-size: cover;
+        }
+        .navbar a {
+            text-decoration: none;
+            color: #fff;
+            font-size: 14px;
+        }
+        .movie-box {
+            height: 280px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .movie-box:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .thumbnail {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .movie-box:hover .thumbnail {
+            transform: scale(1.1);
+        }
+
+        .movie-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 20px;
+            opacity: 0;
+            transform: translateY(100%);
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .movie-box:hover .movie-info {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .movie-name {
+            margin: 0 0 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .category, .duration {
+            margin: 0;
+            font-size: 14px;
+        }
+        </style>
+    </head>
+    <body>        
+        <div class="position-fixed w-100 d-flex align-items-center justify-content-between px-4 py-2" style="background: rgba(0, 0, 0, 0.5); top: 0">
+            <h2 class=" fw-bold text-danger m-0" style="top: 10px; left: 30px;">CITYMAX</h2>
+            <div class="d-flex align-items-center gap-5">
+                <div class="navbar d-flex align-items-center gap-4 text-decoration-none">
+                    <a href="./welcome.jsp">HOME</a>
+                    <a href="./movies.html">MOVIES</a>
+                    <a href="#">BUY TICKETS</a>
+                    <a href="./location.jsp">LOCATION</a>
+                    <a href="./aboutUs.jsp">ABOUT US</a>
+                    <a href="./feedback.jsp">FEEDBACK</a>
+                    <a href="logout">SIGN OUT</a>
+                </div>
+                <h5 class="text-white m-0" style="right: 30px; top: 10px; "></h5>
+            </div>
+        </div>
+        
+        
+        
+        <div class="container vh-100 d-flex flex-column w-100" style="margin-top: 80px">
+            <h3 class="text-dark">Movie List</h3>
+            <h1 id="category-title" class="text-white fw-bold">Select a category</h1> <!-- This will display the selected category -->
+            <div class="mt-2 mb-4">
+                <button class="filter-btn px-3 py-1 border-0 rounded-5 bg-danger text-white fw-bold" data-category="trendingNow">Trending</button>
+                <button class="filter-btn px-3 py-1 border-0 rounded-5 bg-primary text-white fw-bold" data-category="upcoming">Upcoming</button>
+                <button class="filter-btn px-3 py-1 border-0 rounded-5 bg-info text-white fw-bold" data-category="nowShowing">Now Showing</button>
+            </div>
+                <div class="row w-100 mt-4">
+                    <!-- Movies will be dynamically appended here -->
+                </div>
+        </div>
+
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script>
+    $(document).ready(function () {
+        // Function to fetch and display movies
+        function fetchMovies(category) {
+            $.ajax({
+                url: './MoviesServlet',
+                method: 'GET',
+                data: { category: category },
+                dataType: 'json',
+                success: function (movies) {
+                    console.log(movies);
+                    $('.row.w-100').empty();
+                    movies.forEach(function (movie) {
+                        const movieHtml = `
+                            <div class="col-2">
+                                <div class="movie-box" data-movie-id="${movie.movie_id}" data-movie-name="${movie.name}">
+                                    <a href="./movieDetail.jsp?movieId=${movie.movie_id}">
+                                        <img src="${movie.thumbnail_url}" alt="${movie.name}" class="thumbnail">
+                                    </a>
+                                    <div class="movie-info">
+                                        <h3 class="movie-name">${movie.name}</h3>
+                                        <p class="category">Category: ${movie.genre}</p>
+                                        <p class="duration">Duration: ${movie.duration}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        $('.row.w-100').append(movieHtml);
+                    });
+                },
+                error: function (error) {
+                    console.error("Error fetching movies:", error);
+                }
+            });
+        }
+
+        $('.filter-btn').on('click', function () {
+            const category = $(this).data('category');
+            $("#category-title").text($(this).text());
+            fetchMovies(category); // Fetch movies based on the category
+        });
+
+        $('.filter-btn[data-category="nowShowing"]').trigger('click');
+    });
+</script>
+            
+        
+    </body>
+</html>
